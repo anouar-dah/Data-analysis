@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>استبيان تأثير الذكاء الاصطناعي على التدقيق المحاسبي</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --bg: #0f1117;
+  --bg2: #161921;
+  --bg3: #1e2230;
+  --bg4: #252a3a;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #e8eaf0;
+  --text2: #9fa3b0;
+  --text3: #636878;
+  --accent: #4f8ef7;
+  --accent2: #2563eb;
+  --green: #22c979;
+  --green2: #16a35e;
+  --amber: #f59e0b;
+  --red: #ef4444;
+  --teal: #0ea5e9;
+  --purple: #a78bfa;
+  --coral: #fb7185;
+  --radius: 12px;
+  --radius2: 8px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+* { box-sizing: border-box; margin:0; padding:0; }
+body { font-family: 'Tajawal', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+body::before { content:''; position:fixed; inset:0; background: radial-gradient(ellipse 80% 50% at 20% 10%, rgba(79,142,247,0.06) 0%, transparent 60%), radial-gradient(ellipse 60% 40% at 80% 80%, rgba(34,201,121,0.04) 0%, transparent 60%); pointer-events:none; z-index:0; }
+
+/* HEADER */
+.header { position: sticky; top:0; z-index:100; background: rgba(15,17,23,0.92); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); padding: 0 2rem; display:flex; align-items:center; justify-content:space-between; height: 60px; }
+.header-title { font-family: 'Cairo', sans-serif; font-size: 15px; font-weight: 700; color: var(--text); letter-spacing: -0.3px; }
+.header-title span { color: var(--accent); }
+.header-right { display:flex; align-items:center; gap:10px; }
+.progress-pill { background: var(--bg3); border: 1px solid var(--border); border-radius: 20px; padding: 5px 14px; font-size: 12px; color: var(--text2); display:flex; align-items:center; gap:6px; }
+.progress-bar-mini { width: 80px; height: 5px; background: var(--bg4); border-radius: 3px; overflow:hidden; }
+.progress-bar-fill { height:100%; background: linear-gradient(90deg, var(--accent), var(--green)); border-radius:3px; transition: width .4s; }
+.btn { padding: 8px 18px; border-radius: var(--radius2); border: none; cursor: pointer; font-family: 'Tajawal', sans-serif; font-size: 13px; font-weight: 600; transition: all .2s; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: #3a7ef0; transform: translateY(-1px); }
+.btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--border2); }
+.btn-ghost:hover { background: var(--bg3); color: var(--text); }
+.btn-success { background: var(--green); color: #0a1a12; }
+.btn-success:hover { background: #1db86d; }
+.btn-danger { background: transparent; color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+.btn-danger:hover { background: rgba(239,68,68,0.1); }
+
+/* LAYOUT */
+.layout { display: grid; grid-template-columns: 260px 1fr; min-height: calc(100vh - 60px); position: relative; z-index:1; }
+
+/* SIDEBAR */
+.sidebar { background: var(--bg2); border-left: 1px solid var(--border); padding: 1.5rem 0; overflow-y: auto; position: sticky; top:60px; height: calc(100vh - 60px); }
+.sidebar-section { margin-bottom: 1.5rem; }
+.sidebar-label { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; color: var(--text3); padding: 0 1.25rem; margin-bottom: 8px; text-transform: uppercase; }
+.sidebar-item { display:flex; align-items:center; gap: 10px; padding: 9px 1.25rem; cursor: pointer; transition: all .15s; border-right: 3px solid transparent; font-size: 13px; color: var(--text2); }
+.sidebar-item:hover { background: var(--bg3); color: var(--text); }
+.sidebar-item.active { background: rgba(79,142,247,0.08); color: var(--accent); border-right-color: var(--accent); }
+.sidebar-item .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: var(--bg4); border: 2px solid var(--border2); }
+.sidebar-item.done .dot { background: var(--green); border-color: var(--green); }
+.sidebar-item .badge { margin-right: auto; background: var(--bg4); border-radius: 10px; padding: 1px 7px; font-size: 11px; color: var(--text3); }
+.resp-list { padding: 0 0.75rem; }
+.resp-btn { display:flex; align-items:center; gap: 8px; width:100%; padding: 7px 0.75rem; border-radius: var(--radius2); background: transparent; border: none; cursor: pointer; font-family: 'Tajawal', sans-serif; font-size: 12px; color: var(--text2); transition: all .15s; text-align: right; }
+.resp-btn:hover { background: var(--bg3); color: var(--text); }
+.resp-btn.active { background: rgba(79,142,247,0.1); color: var(--accent); }
+.resp-btn .r-num { width: 24px; height: 24px; border-radius: 50%; background: var(--bg4); border: 1px solid var(--border2); display:flex; align-items:center; justify-content:center; font-size: 11px; flex-shrink:0; }
+.resp-btn.done .r-num { background: rgba(34,201,121,0.15); border-color: var(--green); color: var(--green); }
+.resp-btn.active .r-num { background: rgba(79,142,247,0.2); border-color: var(--accent); color: var(--accent); }
+.add-btn { display:flex; align-items:center; gap:8px; width:100%; padding: 8px 1.5rem; border:none; background:transparent; cursor:pointer; font-family:'Tajawal',sans-serif; font-size:13px; color: var(--accent); transition:.15s; margin-top:4px; }
+.add-btn:hover { color: #7ab3ff; }
+.add-btn .plus { width:22px;height:22px;border-radius:50%;border:1.5px dashed var(--accent);display:flex;align-items:center;justify-content:center;font-size:16px; }
+
+/* MAIN CONTENT */
+.main { padding: 2rem; overflow-y: auto; }
+.page { display:none; }
+.page.active { display:block; }
+
+/* FORM CARDS */
+.form-header { margin-bottom: 2rem; }
+.form-title { font-family: 'Cairo', sans-serif; font-size: 22px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.form-subtitle { font-size: 14px; color: var(--text2); }
+.respondent-tag { display:inline-flex; align-items:center; gap:6px; background: rgba(79,142,247,0.12); border: 1px solid rgba(79,142,247,0.25); border-radius: 20px; padding: 4px 12px; font-size: 12px; color: var(--accent); margin-bottom: 1.5rem; }
+
+.section-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.5rem; }
+.section-header { display:flex; align-items:center; gap: 10px; margin-bottom: 1.25rem; }
+.section-badge { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+.s1 { background: rgba(79,142,247,0.15); color: var(--accent); }
+.s2 { background: rgba(34,201,121,0.15); color: var(--green); }
+.s3 { background: rgba(245,158,11,0.15); color: var(--amber); }
+.s4 { background: rgba(167,139,250,0.15); color: var(--purple); }
+.section-title { font-size: 15px; font-weight: 600; color: var(--text); }
+.dim-label { font-size: 11px; font-weight: 700; letter-spacing: 1px; color: var(--text3); text-transform: uppercase; margin: 1.25rem 0 0.75rem; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+
+/* PERSONAL INFO GRID */
+.info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.field-group label { display:block; font-size: 12px; color: var(--text2); margin-bottom: 8px; font-weight: 500; }
+.radio-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.radio-opt { display:flex; align-items:center; gap:8px; padding: 9px 12px; background: var(--bg3); border: 1.5px solid var(--border); border-radius: var(--radius2); cursor: pointer; transition: all .15s; font-size: 13px; color: var(--text2); }
+.radio-opt:hover { border-color: var(--border2); color: var(--text); background: var(--bg4); }
+.radio-opt input { display:none; }
+.radio-opt.selected { background: rgba(79,142,247,0.1); border-color: var(--accent); color: var(--text); }
+.radio-opt .radio-circle { width:16px;height:16px;border-radius:50%;border:2px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:.15s; }
+.radio-opt.selected .radio-circle { border-color: var(--accent); background: var(--accent); }
+.radio-opt.selected .radio-circle::after { content:''; width:6px;height:6px;border-radius:50%;background:#fff; }
+
+/* LIKERT TABLE */
+.likert-wrapper { overflow-x: auto; }
+.likert-table { width:100%; border-collapse: collapse; }
+.likert-table th { font-size: 11px; color: var(--text3); padding: 8px 6px; text-align: center; white-space: nowrap; font-weight: 600; }
+.likert-table th.q-col { text-align: right; }
+.likert-table td { padding: 6px; border-bottom: 1px solid var(--border); }
+.likert-table tr:last-child td { border-bottom: none; }
+.q-cell { display:flex; align-items:flex-start; gap:8px; padding: 4px 0; }
+.q-num-badge { min-width: 26px; height: 26px; border-radius: 6px; background: var(--bg4); display:flex; align-items:center; justify-content:center; font-size: 11px; font-weight: 700; color: var(--text3); flex-shrink: 0; }
+.q-text-cell { font-size: 13px; color: var(--text2); line-height: 1.5; }
+.likert-radio { display:flex; justify-content:center; }
+.likert-radio input[type=radio] { display:none; }
+.likert-radio label { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--border); background: var(--bg3); cursor: pointer; display:flex; align-items:center; justify-content:center; font-size:13px; color: var(--text3); transition: all .15s; font-weight:600; }
+.likert-radio label:hover { border-color: var(--border2); color: var(--text2); }
+.likert-radio input:checked + label { color: #fff; font-weight:700; }
+.l5 input:checked + label { background: var(--green); border-color: var(--green); box-shadow: 0 0 12px rgba(34,201,121,0.3); }
+.l4 input:checked + label { background: #34d399; border-color: #34d399; box-shadow: 0 0 12px rgba(52,211,153,0.25); }
+.l3 input:checked + label { background: var(--text3); border-color: var(--text3); }
+.l2 input:checked + label { background: #f97316; border-color: #f97316; box-shadow: 0 0 12px rgba(249,115,22,0.25); }
+.l1 input:checked + label { background: var(--red); border-color: var(--red); box-shadow: 0 0 12px rgba(239,68,68,0.25); }
+.likert-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+/* FORM ACTIONS */
+.form-actions { display:flex; gap:10px; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+
+/* VALIDATION */
+.val-missing { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.25); border-radius: var(--radius2); padding: 10px 14px; font-size: 13px; color: var(--amber); margin-top: 1rem; display:none; }
+.val-missing.show { display:block; }
+
+/* ANALYSIS PAGE */
+.analysis-header { margin-bottom: 2rem; }
+.kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 2rem; }
+.kpi-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; text-align:center; transition: transform .2s; }
+.kpi-card:hover { transform: translateY(-2px); border-color: var(--border2); }
+.kpi-val { font-size: 32px; font-weight: 800; font-family: 'Cairo', sans-serif; }
+.kpi-lbl { font-size: 11px; color: var(--text3); margin-top: 4px; font-weight: 500; }
+.kpi-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+.charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
+.chart-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; }
+.chart-card.full { grid-column: 1/-1; }
+.chart-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 1rem; }
+.chart-wrap { position:relative; }
+
+/* Q-BY-Q TABLE */
+.q-analysis-table { width:100%; border-collapse: collapse; }
+.q-analysis-table th { font-size: 11px; color: var(--text3); padding: 10px 12px; text-align: center; border-bottom: 1px solid var(--border); font-weight: 600; position: sticky; top:0; background: var(--bg2); }
+.q-analysis-table th:first-child { text-align:right; }
+.q-analysis-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 13px; text-align:center; }
+.q-analysis-table td:first-child { text-align:right; font-size:12px; color: var(--text2); max-width:300px; }
+.q-analysis-table tr:hover td { background: rgba(255,255,255,0.02); }
+.mean-chip { display:inline-block; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+.interp-chip { display:inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; }
+
+/* INDIVIDUAL VIEW */
+.ind-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-bottom:1.5rem; }
+.ind-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; cursor: pointer; transition: all .2s; }
+.ind-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.ind-name { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.ind-meta { font-size: 12px; color: var(--text3); margin-bottom: 8px; }
+.ind-meta span { color: var(--text2); font-weight:500; }
+.ind-score { display:flex; align-items:center; gap:8px; }
+.ind-score .score-num { font-size: 20px; font-weight: 800; font-family: 'Cairo',sans-serif; }
+.ind-badge { padding: 2px 8px; border-radius:10px; font-size: 11px; font-weight:600; }
+
+.ind-detail { display:none; }
+.ind-detail.active { display:block; }
+.back-btn { display:inline-flex; align-items:center; gap:6px; padding: 8px 14px; border-radius: var(--radius2); background: var(--bg3); border: 1px solid var(--border); color: var(--text2); cursor:pointer; font-size:13px; margin-bottom:1.5rem; transition:.15s; }
+.back-btn:hover { background: var(--bg4); color: var(--text); }
+
+/* AXIS SUMMARY */
+.axis-summary-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 1.5rem; }
+.axis-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; }
+.axis-name { font-size: 12px; color: var(--text3); margin-bottom: 8px; font-weight:600; }
+.axis-score { font-size: 28px; font-weight:800; font-family:'Cairo',sans-serif; margin-bottom: 4px; }
+.axis-interp { font-size: 12px; }
+
+/* EXPORT BAR */
+.export-bar { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.5rem; display:flex; align-items:center; gap:12px; margin-bottom: 1.5rem; }
+.export-bar span { font-size: 13px; color: var(--text2); flex:1; }
+
+/* SCROLLBARS */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border2); }
+
+/* TOAST */
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--radius); padding: 12px 24px; font-size: 13px; color: var(--text); z-index:1000; transition: transform .3s, opacity .3s; opacity:0; }
+.toast.show { transform: translateX(-50%) translateY(0); opacity:1; }
+.toast.success { border-color: rgba(34,201,121,0.4); }
+
+/* TABS */
+.tabs { display:flex; gap:4px; background: var(--bg3); border-radius: var(--radius2); padding:4px; margin-bottom: 1.5rem; width:fit-content; }
+.tab { padding: 7px 18px; border-radius: 6px; font-size:13px; font-weight:500; cursor:pointer; color: var(--text3); transition:.15s; border:none; background:transparent; font-family:'Tajawal',sans-serif; }
+.tab.active { background: var(--bg4); color: var(--text); }
+.tab-content { display:none; }
+.tab-content.active { display:block; }
+
+/* EMPTY STATE */
+.empty-state { text-align:center; padding: 4rem 2rem; }
+.empty-state svg { margin-bottom: 1rem; opacity:.3; }
+.empty-state h3 { font-size:18px; font-weight:600; color:var(--text2); margin-bottom:8px; }
+.empty-state p { font-size:13px; color:var(--text3); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-title">استبيان <span>الذكاء الاصطناعي</span> والتدقيق المحاسبي</div>
+  <div class="header-right">
+    <div class="progress-pill">
+      <span id="hdr-count">0 / 25</span>
+      <div class="progress-bar-mini"><div class="progress-bar-fill" id="hdr-bar" style="width:0%"></div></div>
+      <span id="hdr-done">مكتمل</span>
+    </div>
+    <span id="save-indicator" style="font-size:11px;color:var(--text3);display:flex;align-items:center;gap:5px;padding:0 4px">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      لم يُحفظ بعد
+    </span>
+    <button class="btn btn-ghost" style="font-size:12px;padding:7px 13px" onclick="manualSave()">💾 حفظ الآن</button>
+    <button class="btn btn-ghost" onclick="showPage('analysis')">تحليل النتائج</button>
+    <button class="btn btn-success" onclick="exportCSV()">تصدير CSV</button>
+    <button class="btn" onclick="clearStorage()" title="مسح جميع البيانات" style="background:transparent;border:1px solid rgba(239,68,68,0.3);color:var(--red);padding:7px 12px;font-size:13px">🗑</button>
+  </div>
+</div>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">التنقل</div>
+      <div class="sidebar-item active" id="nav-entry" onclick="showPage('entry')">
+        <span class="dot"></span> إدخال البيانات
+      </div>
+      <div class="sidebar-item" id="nav-analysis" onclick="showPage('analysis')">
+        <span class="dot"></span> التحليل الإحصائي
+        <span class="badge" id="nav-badge">0</span>
+      </div>
+      <div class="sidebar-item" id="nav-individual" onclick="showPage('individual')">
+        <span class="dot"></span> البيانات الفردية
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-label">المستجيبون</div>
+      <div class="resp-list" id="resp-list"></div>
+      <button class="add-btn" onclick="addRespondent()">
+        <span class="plus">+</span> إضافة مستجيب
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ENTRY PAGE -->
+    <div class="page active" id="page-entry">
+      <div class="form-header">
+        <div class="form-title">إدخال بيانات المستجيب</div>
+        <div class="form-subtitle">اختر مستجيباً من القائمة الجانبية أو أضف مستجيباً جديداً</div>
+      </div>
+      <div id="entry-form"></div>
+    </div>
+
+    <!-- ANALYSIS PAGE -->
+    <div class="page" id="page-analysis">
+      <div class="analysis-header">
+        <div class="form-title">التحليل الإحصائي الشامل</div>
+        <div class="form-subtitle" id="analysis-subtitle">تحليل إجابات جميع المستجيبين</div>
+      </div>
+      <div id="analysis-content"></div>
+    </div>
+
+    <!-- INDIVIDUAL PAGE -->
+    <div class="page" id="page-individual">
+      <div class="form-title" style="margin-bottom:1.5rem">البيانات الفردية لكل مستجيب</div>
+      <div id="individual-content"></div>
+    </div>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ========== DATA ==========
+const QUESTIONS = [
+  { id:1,  text:"تساهم أدوات الذكاء الاصطناعي في أتمتة المهام الروتينية في التدقيق", axis:1, dim:"الأتمتة وتحليل البيانات" },
+  { id:2,  text:"تساعد هذه الأدوات في تحليل البيانات المالية بكفاءة", axis:1, dim:"الأتمتة وتحليل البيانات" },
+  { id:3,  text:"تقلل الأدوات الذكية من الوقت اللازم لإنجاز مهام التدقيق", axis:1, dim:"الأتمتة وتحليل البيانات" },
+  { id:4,  text:"تساعد أدوات الذكاء الاصطناعي في اكتشاف الأخطاء المحاسبية بدقة", axis:1, dim:"الكشف والتحليل المتقدم" },
+  { id:5,  text:"تساهم هذه الأدوات في الكشف عن أنماط الاحتيال المعقدة", axis:1, dim:"الكشف والتحليل المتقدم" },
+  { id:6,  text:"تدعم أدوات الذكاء الاصطناعي تحليل المخاطر بطريقة أكثر عمقاً", axis:1, dim:"الكشف والتحليل المتقدم" },
+  { id:7,  text:"أدوات الذكاء الاصطناعي تفتقر إلى القدرة على فهم السياق القانوني والمهني", axis:1, dim:"حدود الاستخدام" },
+  { id:8,  text:"تعتمد دقة نتائج هذه الأدوات على جودة البيانات المدخلة", axis:1, dim:"حدود الاستخدام" },
+  { id:9,  text:"قد تحتوي مخرجات الذكاء الاصطناعي على أخطاء غير ظاهرة للمدقق", axis:1, dim:"حدود الاستخدام" },
+  { id:10, text:"يثير استخدام الذكاء الاصطناعي السحابي مخاوف تتعلق بسرية بيانات العملاء", axis:1, dim:"حدود الاستخدام" },
+  { id:11, text:"يساهم الذكاء الاصطناعي في تحسين جودة أدلة الإثبات التدقيقية", axis:2, dim:"كفاية وملاءمة الأدلة" },
+  { id:12, text:"يساعد في الحصول على أدلة تدقيق أكثر ملائمة لاتخاذ القرار", axis:2, dim:"كفاية وملاءمة الأدلة" },
+  { id:13, text:"يعزز الذكاء الاصطناعي من موثوقية نتائج التدقيق", axis:2, dim:"كفاية وملاءمة الأدلة" },
+  { id:14, text:"يزيد الذكاء الاصطناعي من نطاق التغطية مقارنة بأسلوب العينات التقليدي", axis:2, dim:"نطاق وعمق التدقيق" },
+  { id:15, text:"يساهم في توسيع عمق الاختبارات التدقيقية", axis:2, dim:"نطاق وعمق التدقيق" },
+  { id:16, text:"يساعد في فحص عدد أكبر من العمليات المالية", axis:2, dim:"نطاق وعمق التدقيق" },
+  { id:17, text:"يساعد الذكاء الاصطناعي في تعزيز استنتاجات الحكم المهني للمدقق", axis:2, dim:"دعم اتخاذ القرار" },
+  { id:18, text:"يساعد في تحديد مناطق الخطر الجوهرية بشكل أدق", axis:2, dim:"دعم اتخاذ القرار" },
+  { id:19, text:"يساهم في تحسين تقييم المخاطر وفق معايير التدقيق", axis:2, dim:"دعم اتخاذ القرار" },
+  { id:20, text:"تتطلب مخرجات الذكاء الاصطناعي مراجعة بشرية مستمرة", axis:2, dim:"القيود" },
+  { id:21, text:"لا يمكن الاعتماد على الذكاء الاصطناعي بشكل كامل في اتخاذ قرارات تدقيقية", axis:2, dim:"القيود" },
+  { id:22, text:"يساهم الذكاء الاصطناعي في تحسين كفاءة المدقق", axis:3, dim:"الكفاءة المهنية" },
+  { id:23, text:"يعزز قدرة المدقق على التحليل الاستشرافي للمخاطر", axis:3, dim:"الكفاءة المهنية" },
+  { id:24, text:"يقلل من احتمالية عدم اكتشاف الأخطاء الجوهرية", axis:3, dim:"الكفاءة المهنية" },
+  { id:25, text:"يدعم التكامل بين خبرة المدقق وقدرات الذكاء الاصطناعي جودة العمل", axis:3, dim:"الحكم المهني والاستقلالية" },
+  { id:26, text:"قد يؤدي الاعتماد المفرط على الذكاء الاصطناعي إلى إضعاف الحكم المهني", axis:3, dim:"الحكم المهني والاستقلالية" },
+  { id:27, text:"يبقى المدقق مسؤولاً عن الرأي النهائي رغم استخدام الذكاء الاصطناعي", axis:3, dim:"الحكم المهني والاستقلالية" },
+  { id:28, text:"تواجه المؤسسات صعوبات تقنية في تطبيق أدوات الذكاء الاصطناعي", axis:3, dim:"التحديات المهنية" },
+  { id:29, text:"يمثل نقص التدريب الرقمي عائقاً أمام استخدام هذه الأدوات", axis:3, dim:"التحديات المهنية" },
+  { id:30, text:"يحد تعقيد بعض الأنظمة من استخدامها العملي", axis:3, dim:"التحديات المهنية" },
+  { id:31, text:"سيصبح الذكاء الاصطناعي جزءاً من مهنة التدقيق مستقبلاً", axis:3, dim:"مستقبل المهنة" },
+  { id:32, text:"ستتطلب المهنة مهارات رقمية وتحليلية متقدمة", axis:3, dim:"مستقبل المهنة" },
+  { id:33, text:"سيعتمد التدقيق على نموذج تكاملي بين الإنسان والتكنولوجيا", axis:3, dim:"مستقبل المهنة" },
+];
+
+const CAT_LABELS   = ["أستاذ جامعي / أكاديمي","محاسب معتمد","مدقق حسابات"];
+const EDUC_LABELS  = ["ليسانس","ماستر","دكتوراه","شهادة مهنية متخصصة"];
+const EXP_LABELS   = ["1-5 سنوات","6-10 سنوات","11-15 سنة","أكثر من 15 سنة"];
+const AI_LABELS    = ["لا أستخدمها","استخدام محدود","استخدام متوسط","استخدام مكثف"];
+const LIKERT_LABELS= ["أوافق بشدة","أوافق","محايد","لا أوافق","لا أوافق بشدة"];
+const LIKERT_W     = [5,4,3,2,1];
+const LIKERT_COLORS= ["#22c979","#34d399","#636878","#f97316","#ef4444"];
+
+let respondents = [];
+let currentRid = null;
+let chartInstances = {};
+
+function newRespondent(id) {
+  return { id, answers: {}, category:'', education:'', experience:'', aiUsage:'' };
+}
+
+function initApp(forceNew) {
+  if (!forceNew) {
+    const savedAt = loadFromStorage();
+    if (savedAt) {
+      showToast('تم استعادة بياناتك المحفوظة ✓', 'success');
+      updateSaveIndicator('آخر حفظ: ' + formatSavedAt(savedAt), 'var(--green)');
+      while (respondents.length < 25) respondents.push(newRespondent(respondents.length + 1));
+      renderSidebar();
+      renderForm();
+      return;
+    }
+  }
+  respondents = [];
+  for (let i = 1; i <= 25; i++) respondents.push(newRespondent(i));
+  currentRid = 1;
+  renderSidebar();
+  renderForm();
+}
+
+// ========== SIDEBAR ==========
+function renderSidebar() {
+  const list = document.getElementById('resp-list');
+  const catMap = { '': '', 'أستاذ جامعي / أكاديمي': 'أستاذ', 'محاسب معتمد': 'محاسب', 'مدقق حسابات': 'مدقق' };
+  list.innerHTML = respondents.map(r => {
+    const done = isComplete(r);
+    const active = r.id === currentRid;
+    const meta = r.category ? catMap[r.category] || r.category : 'لم يُحدد';
+    return `<button class="resp-btn ${active?'active':''} ${done?'done':''}" onclick="selectRespondent(${r.id})">
+      <span class="r-num">${r.id}</span>
+      <span style="flex:1;text-align:right">مستجيب ${r.id} <span style="font-size:10px;color:var(--text3);display:block">${meta}</span></span>
+      ${done ? '<span style="color:var(--green);font-size:16px">✓</span>' : ''}
+    </button>`;
+  }).join('');
+  const done = respondents.filter(isComplete).length;
+  document.getElementById('hdr-count').textContent = `${done} / ${respondents.length}`;
+  document.getElementById('hdr-bar').style.width = `${(done/respondents.length)*100}%`;
+  document.getElementById('hdr-done').textContent = done === respondents.length ? 'مكتمل ✓' : 'جارٍ';
+  document.getElementById('nav-badge').textContent = done;
+}
+
+function addRespondent() {
+  const id = respondents.length + 1;
+  respondents.push(newRespondent(id));
+  currentRid = id;
+  renderSidebar();
+  renderForm();
+  showToast(`تمت إضافة مستجيب ${id}`, 'success');
+}
+
+function selectRespondent(id) {
+  saveCurrentForm();
+  currentRid = id;
+  renderSidebar();
+  renderForm();
+  showPage('entry');
+}
+
+function isComplete(r) {
+  if (!r.category || !r.education || !r.experience || !r.aiUsage) return false;
+  return QUESTIONS.every(q => r.answers[q.id] !== undefined);
+}
+
+// ========== FORM ==========
+function renderForm() {
+  const r = respondents.find(x => x.id === currentRid);
+  if (!r) return;
+  const container = document.getElementById('entry-form');
+
+  const badgeColor = r.category ? (r.category.includes('أستاذ') ? 'var(--accent)' : r.category.includes('محاسب') ? 'var(--green)' : 'var(--amber)') : 'var(--text3)';
+
+  container.innerHTML = `
+    <div class="respondent-tag" style="border-color:${badgeColor}33;color:${badgeColor}">
+      مستجيب رقم ${r.id} ${r.category ? '— ' + r.category : ''}
+    </div>
+
+    <!-- القسم الأول: المعلومات الشخصية -->
+    <div class="section-card">
+      <div class="section-header">
+        <span class="section-badge s1">القسم الأول</span>
+        <span class="section-title">المعلومات الشخصية والمهنية</span>
+      </div>
+      <div class="info-grid">
+        ${buildRadioGroup('category', 'الفئة المهنية', CAT_LABELS, r.category)}
+        ${buildRadioGroup('education', 'المؤهل العلمي', EDUC_LABELS, r.education)}
+        ${buildRadioGroup('experience', 'سنوات الخبرة', EXP_LABELS, r.experience)}
+        ${buildRadioGroup('aiUsage', 'مستوى استخدام الذكاء الاصطناعي', AI_LABELS, r.aiUsage)}
+      </div>
+    </div>
+
+    <!-- المحاور -->
+    ${buildAxisSection(1, 'المحور الأول: أدوات الذكاء الاصطناعي', 's2', r)}
+    ${buildAxisSection(2, 'المحور الثاني: جودة التدقيق', 's3', r)}
+    ${buildAxisSection(3, 'المحور الثالث: مهنية التدقيق', 's4', r)}
+
+    <div id="val-msg" class="val-missing">يرجى الإجابة على جميع الأسئلة قبل الحفظ</div>
+
+    <div class="form-actions">
+      <button class="btn btn-primary" onclick="saveAndNext()">حفظ والانتقال للتالي ←</button>
+      <button class="btn btn-ghost" onclick="saveCurrentForm()">حفظ فقط</button>
+      ${r.id > 1 ? `<button class="btn btn-ghost" onclick="selectRespondent(${r.id-1})">→ السابق</button>` : ''}
+      <button class="btn btn-danger" onclick="clearRespondent(${r.id})" style="margin-right:auto">مسح البيانات</button>
+    </div>
+  `;
+  attachRadioListeners();
+}
+
+function buildRadioGroup(field, label, options, selected) {
+  const opts = options.map((opt, i) =>
+    `<label class="radio-opt ${selected===opt?'selected':''}" data-field="${field}" data-val="${opt}">
+      <span class="radio-circle"></span> ${opt}
+    </label>`
+  ).join('');
+  return `<div class="field-group"><label>${label}</label><div class="radio-grid">${opts}</div></div>`;
+}
+
+function buildAxisSection(axisNum, title, badgeClass, r) {
+  const qs = QUESTIONS.filter(q => q.axis === axisNum);
+  let dims = [...new Set(qs.map(q => q.dim))];
+
+  let html = `<div class="section-card">
+    <div class="section-header">
+      <span class="section-badge ${badgeClass}">المحور ${axisNum === 1 ? 'الأول' : axisNum === 2 ? 'الثاني' : 'الثالث'}</span>
+      <span class="section-title">${title}</span>
+    </div>
+    <div class="likert-wrapper">
+    <table class="likert-table">
+      <thead><tr>
+        <th class="q-col" style="width:42%">العبارة</th>
+        ${LIKERT_LABELS.map((l,i)=>`<th>${l}<br><span style="font-size:10px;color:var(--text3)">(${5-i})</span></th>`).join('')}
+      </tr></thead>
+      <tbody>`;
+
+  dims.forEach(dim => {
+    html += `<tr><td colspan="6" style="padding:12px 0 4px"><div class="dim-label">${dim}</div></td></tr>`;
+    qs.filter(q => q.dim === dim).forEach(q => {
+      html += `<tr>
+        <td><div class="q-cell"><span class="q-num-badge">${q.id}</span><span class="q-text-cell">${q.text}</span></div></td>
+        ${[5,4,3,2,1].map((w,i) => {
+          const lClass = ['l5','l4','l3','l2','l1'][i];
+          const checked = r.answers[q.id] === w ? 'checked' : '';
+          return `<td><div class="likert-radio ${lClass}">
+            <input type="radio" name="q${q.id}" id="q${q.id}w${w}" value="${w}" ${checked}>
+            <label for="q${q.id}w${w}">${w}</label>
+          </div></td>`;
+        }).join('')}
+      </tr>`;
+    });
+  });
+
+  html += `</tbody></table></div></div>`;
+  return html;
+}
+
+function attachRadioListeners() {
+  document.querySelectorAll('.radio-opt').forEach(el => {
+    el.addEventListener('click', () => {
+      const field = el.dataset.field;
+      const val = el.dataset.val;
+      document.querySelectorAll(`.radio-opt[data-field="${field}"]`).forEach(x => x.classList.remove('selected'));
+      el.classList.add('selected');
+    });
+  });
+}
+
+function saveCurrentForm() {
+  const r = respondents.find(x => x.id === currentRid);
+  if (!r) return;
+  document.querySelectorAll('.radio-opt.selected').forEach(el => {
+    r[el.dataset.field] = el.dataset.val;
+  });
+  QUESTIONS.forEach(q => {
+    const checked = document.querySelector(`input[name="q${q.id}"]:checked`);
+    if (checked) r.answers[q.id] = parseInt(checked.value);
+  });
+  renderSidebar();
+  saveToStorage();
+  updateSaveIndicator('حُفظ تلقائياً ' + new Date().toLocaleTimeString('ar-DZ',{hour:'2-digit',minute:'2-digit'}), 'var(--green)');
+}
+
+function saveAndNext() {
+  saveCurrentForm();
+  const r = respondents.find(x => x.id === currentRid);
+  if (!isComplete(r)) {
+    const vm = document.getElementById('val-msg');
+    vm.classList.add('show');
+    vm.scrollIntoView({ behavior:'smooth' });
+    return;
+  }
+  showToast(`تم حفظ بيانات المستجيب ${currentRid} ✓`, 'success');
+  const next = respondents.find(x => x.id > currentRid);
+  if (next) { currentRid = next.id; renderSidebar(); renderForm(); }
+  else { showPage('analysis'); }
+}
+
+function clearRespondent(id) {
+  if (!confirm(`هل تريد مسح بيانات المستجيب ${id}؟`)) return;
+  const idx = respondents.findIndex(x => x.id === id);
+  respondents[idx] = newRespondent(id);
+  renderSidebar();
+  renderForm();
+  showToast('تم مسح البيانات');
+}
+
+// ========== ANALYSIS ==========
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('[id^="nav-"]').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.getElementById('nav-'+name).classList.add('active');
+  if (name === 'analysis') renderAnalysis();
+  if (name === 'individual') renderIndividual();
+}
+
+function calcMean(answers) {
+  const vals = Object.values(answers).filter(v => v !== undefined);
+  if (!vals.length) return 0;
+  return vals.reduce((a,b) => a+b, 0) / vals.length;
+}
+
+function calcStd(answers, mean) {
+  const vals = Object.values(answers).filter(v => v !== undefined);
+  if (!vals.length) return 0;
+  return Math.sqrt(vals.reduce((a,v) => a + Math.pow(v-mean,2), 0) / vals.length);
+}
+
+function getInterp(mean) {
+  if (mean >= 4.2) return { label:"موافقة عالية جداً", color:"#22c979", bg:"rgba(34,201,121,0.12)" };
+  if (mean >= 3.4) return { label:"موافقة عالية", color:"#34d399", bg:"rgba(52,211,153,0.12)" };
+  if (mean >= 2.6) return { label:"محايد / متوسط", color:"#9fa3b0", bg:"rgba(159,163,176,0.12)" };
+  if (mean >= 1.8) return { label:"موافقة منخفضة", color:"#f97316", bg:"rgba(249,115,22,0.12)" };
+  return { label:"موافقة منخفضة جداً", color:"#ef4444", bg:"rgba(239,68,68,0.12)" };
+}
+
+function getQDist(qid) {
+  const dist = [0,0,0,0,0];
+  respondents.forEach(r => {
+    const v = r.answers[qid];
+    if (v !== undefined) dist[5-v]++;
+  });
+  return dist;
+}
+
+function getQMean(qid) {
+  const completed = respondents.filter(r => r.answers[qid] !== undefined);
+  if (!completed.length) return 0;
+  return completed.reduce((s,r) => s + r.answers[qid], 0) / completed.length;
+}
+
+function renderAnalysis() {
+  saveCurrentForm();
+  const completed = respondents.filter(isComplete);
+  const n = completed.length;
+  const content = document.getElementById('analysis-content');
+
+  if (n === 0) {
+    content.innerHTML = `<div class="empty-state">
+      <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 0 1 0 10h-2"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      <h3>لا توجد بيانات مكتملة بعد</h3>
+      <p>أكمل إدخال بيانات المستجيبين أولاً</p>
+    </div>`;
+    return;
+  }
+
+  // Axis means
+  const axMeans = [1,2,3].map(ax => {
+    const qs = QUESTIONS.filter(q => q.axis === ax);
+    const means = qs.map(q => getQMean(q.id));
+    return means.reduce((a,b)=>a+b,0)/means.length;
+  });
+  const grandMean = axMeans.reduce((a,b)=>a+b,0)/3;
+
+  // Personal info counts
+  const catCount = {}, educCount = {}, expCount = {}, aiCount = {};
+  completed.forEach(r => {
+    catCount[r.category]  = (catCount[r.category]||0)+1;
+    educCount[r.education] = (educCount[r.education]||0)+1;
+    expCount[r.experience] = (expCount[r.experience]||0)+1;
+    aiCount[r.aiUsage]    = (aiCount[r.aiUsage]||0)+1;
+  });
+
+  const axColors = ['#4f8ef7','#22c979','#f59e0b'];
+  const axNames = ['أدوات الذكاء الاصطناعي','جودة التدقيق','مهنية التدقيق'];
+  const gi = getInterp(grandMean);
+
+  let html = `
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-val" style="color:var(--accent)">${n}</div><div class="kpi-lbl">مستجيب مكتمل</div></div>
+    <div class="kpi-card"><div class="kpi-val" style="color:${getInterp(axMeans[0]).color}">${axMeans[0].toFixed(2)}</div><div class="kpi-lbl">متوسط المحور الأول</div><div class="kpi-sub">${getInterp(axMeans[0]).label}</div></div>
+    <div class="kpi-card"><div class="kpi-val" style="color:${getInterp(axMeans[1]).color}">${axMeans[1].toFixed(2)}</div><div class="kpi-lbl">متوسط المحور الثاني</div><div class="kpi-sub">${getInterp(axMeans[1]).label}</div></div>
+    <div class="kpi-card"><div class="kpi-val" style="color:${getInterp(axMeans[2]).color}">${axMeans[2].toFixed(2)}</div><div class="kpi-lbl">متوسط المحور الثالث</div><div class="kpi-sub">${getInterp(axMeans[2]).label}</div></div>
+    <div class="kpi-card"><div class="kpi-val" style="color:${gi.color}">${grandMean.toFixed(2)}</div><div class="kpi-lbl">المتوسط العام الكلي</div><div class="kpi-sub">${gi.label}</div></div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchAnalysisTab('demog',this)">التوزيع الديموغرافي</button>
+    <button class="tab" onclick="switchAnalysisTab('axes',this)">تحليل المحاور</button>
+    <button class="tab" onclick="switchAnalysisTab('questions',this)">تحليل الأسئلة</button>
+  </div>
+
+  <!-- TAB: DEMOG -->
+  <div class="tab-content active" id="atab-demog">
+    <div class="charts-grid">
+      <div class="chart-card"><div class="chart-title">الفئة المهنية</div><div class="chart-wrap" style="height:220px"><canvas id="ch-cat" role="img" aria-label="توزيع الفئة المهنية"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">المؤهل العلمي</div><div class="chart-wrap" style="height:220px"><canvas id="ch-educ" role="img" aria-label="توزيع المؤهل العلمي"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">سنوات الخبرة</div><div class="chart-wrap" style="height:220px"><canvas id="ch-exp" role="img" aria-label="توزيع سنوات الخبرة"></canvas></div></div>
+      <div class="chart-card"><div class="chart-title">مستوى استخدام الذكاء الاصطناعي</div><div class="chart-wrap" style="height:220px"><canvas id="ch-ai" role="img" aria-label="توزيع مستوى استخدام الذكاء الاصطناعي"></canvas></div></div>
+    </div>
+  </div>
+
+  <!-- TAB: AXES -->
+  <div class="tab-content" id="atab-axes">
+    <div class="charts-grid">
+      <div class="chart-card full"><div class="chart-title">متوسطات المحاور الثلاثة</div><div class="chart-wrap" style="height:280px"><canvas id="ch-axes" role="img" aria-label="متوسطات المحاور"></canvas></div></div>
+    </div>
+    <div class="charts-grid">
+      ${[1,2,3].map(ax => {
+        const qs = QUESTIONS.filter(q => q.axis === ax);
+        return `<div class="chart-card"><div class="chart-title">المحور ${ax === 1?'الأول':ax===2?'الثاني':'الثالث'}: ${axNames[ax-1]}</div><div class="chart-wrap" style="height:300px"><canvas id="ch-ax${ax}" role="img" aria-label="متوسطات أسئلة المحور ${ax}"></canvas></div></div>`;
+      }).join('')}
+    </div>
+  </div>
+
+  <!-- TAB: QUESTIONS -->
+  <div class="tab-content" id="atab-questions">
+    <div class="section-card" style="overflow-x:auto">
+      <table class="q-analysis-table">
+        <thead><tr>
+          <th>العبارة</th>
+          <th>أوافق بشدة</th><th>أوافق</th><th>محايد</th><th>لا أوافق</th><th>لا أوافق بشدة</th>
+          <th>المتوسط</th><th>الانحراف</th><th>التفسير</th>
+        </tr></thead>
+        <tbody>
+          ${QUESTIONS.map(q => {
+            const dist = getQDist(q.id);
+            const mean = getQMean(q.id);
+            const stdv = Math.sqrt(dist.reduce((s,c,i)=>{const w=5-i;return s+c*Math.pow(w-mean,2)},0)/(n||1));
+            const ip = getInterp(mean);
+            const pcts = dist.map(c => n ? Math.round(c/n*100) : 0);
+            return `<tr>
+              <td><span class="q-num-badge" style="display:inline-block;margin-left:6px">${q.id}</span>${q.text}</td>
+              ${dist.map((c,i)=>`<td style="color:${LIKERT_COLORS[i]};font-weight:600">${c}<span style="font-size:10px;color:var(--text3);font-weight:400"> (${pcts[i]}%)</span></td>`).join('')}
+              <td><span class="mean-chip" style="background:${ip.bg};color:${ip.color}">${mean.toFixed(2)}</span></td>
+              <td style="color:var(--text2)">${stdv.toFixed(2)}</td>
+              <td><span class="interp-chip" style="background:${ip.bg};color:${ip.color};font-size:11px">${ip.label}</span></td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  `;
+
+  content.innerHTML = html;
+
+  // Render charts after DOM is ready
+  setTimeout(() => {
+    destroyCharts();
+    // Demog charts
+    renderDoughnut('ch-cat', CAT_LABELS, CAT_LABELS.map(l => catCount[l]||0), ['#4f8ef7','#22c979','#f59e0b']);
+    renderDoughnut('ch-educ', EDUC_LABELS, EDUC_LABELS.map(l => educCount[l]||0), ['#4f8ef7','#a78bfa','#22c979','#fb7185']);
+    renderDoughnut('ch-exp', EXP_LABELS, EXP_LABELS.map(l => expCount[l]||0), ['#22c979','#34d399','#0ea5e9','#4f8ef7']);
+    renderDoughnut('ch-ai', AI_LABELS, AI_LABELS.map(l => aiCount[l]||0), ['#ef4444','#f97316','#22c979','#4f8ef7']);
+    // Axes bar
+    renderBar('ch-axes', axNames, axMeans, axColors, [1,5]);
+    // Per-axis
+    [1,2,3].forEach(ax => {
+      const qs = QUESTIONS.filter(q => q.axis === ax);
+      renderBar(`ch-ax${ax}`, qs.map(q=>`س${q.id}`), qs.map(q=>getQMean(q.id)), axColors[ax-1], [1,5]);
+    });
+  }, 50);
+}
+
+function switchAnalysisTab(name, btn) {
+  document.querySelectorAll('.tab-content[id^="atab-"]').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tabs .tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('atab-'+name).classList.add('active');
+  btn.classList.add('active');
+}
+
+function destroyCharts() {
+  Object.values(chartInstances).forEach(c => { try { c.destroy(); } catch(e){} });
+  chartInstances = {};
+}
+
+function renderDoughnut(id, labels, data, colors) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  chartInstances[id] = new Chart(el, {
+    type: 'doughnut',
+    data: { labels, datasets: [{ data, backgroundColor: colors, borderColor: '#0f1117', borderWidth: 2, hoverOffset: 6 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position:'right', labels: { color:'#9fa3b0', font:{size:12,family:'Tajawal'}, boxWidth:12, padding:10 } }
+      }
+    }
+  });
+}
+
+function renderBar(id, labels, data, color, range) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const colors = Array.isArray(color) ? color : data.map(() => color);
+  chartInstances[id] = new Chart(el, {
+    type: 'bar',
+    data: { labels, datasets: [{ data, backgroundColor: colors.map(c => c+'bb'), borderColor: colors, borderWidth: 2, borderRadius: 6 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display:false } },
+      scales: {
+        y: { min: range[0], max: range[1], ticks: { color:'#636878', font:{family:'Tajawal'} }, grid: { color:'rgba(255,255,255,0.05)' } },
+        x: { ticks: { color:'#9fa3b0', font:{size:11,family:'Tajawal'} }, grid: { display:false } }
+      }
+    }
+  });
+}
+
+// ========== INDIVIDUAL ==========
+function renderIndividual() {
+  saveCurrentForm();
+  const container = document.getElementById('individual-content');
+  const completed = respondents.filter(isComplete);
+
+  if (completed.length === 0) {
+    container.innerHTML = `<div class="empty-state"><h3>لا يوجد مستجيبون مكتملون بعد</h3><p>أكمل إدخال البيانات أولاً</p></div>`;
+    return;
+  }
+
+  const catMap = { 'أستاذ جامعي / أكاديمي':'أستاذ', 'محاسب معتمد':'محاسب', 'مدقق حسابات':'مدقق' };
+  const catColor = { 'أستاذ جامعي / أكاديمي':'var(--accent)', 'محاسب معتمد':'var(--green)', 'مدقق حسابات':'var(--amber)' };
+
+  const cards = respondents.map(r => {
+    if (!isComplete(r)) return `<div class="ind-card" style="opacity:.4;cursor:default">
+      <div class="ind-name">مستجيب ${r.id}</div>
+      <div class="ind-meta">لم يُكتمل بعد</div>
+    </div>`;
+    const mean = calcMean(r.answers);
+    const ip = getInterp(mean);
+    const color = catColor[r.category] || 'var(--text2)';
+    return `<div class="ind-card" onclick="showIndDetail(${r.id})">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+        <div class="ind-name">مستجيب ${r.id}</div>
+        <span class="ind-badge" style="background:${color}22;color:${color}">${catMap[r.category]||r.category}</span>
+      </div>
+      <div class="ind-meta">${r.education} &nbsp;·&nbsp; ${r.experience}</div>
+      <div class="ind-meta">استخدام ذكاء اصطناعي: <span>${r.aiUsage}</span></div>
+      <div class="ind-score">
+        <div class="score-num" style="color:${ip.color}">${mean.toFixed(2)}</div>
+        <span class="ind-badge" style="background:${ip.bg};color:${ip.color}">${ip.label}</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  container.innerHTML = `<div id="ind-grid-view"><div class="ind-grid">${cards}</div></div><div id="ind-detail-view" class="ind-detail"></div>`;
+}
+
+function showIndDetail(rid) {
+  const r = respondents.find(x => x.id === rid);
+  if (!r || !isComplete(r)) return;
+  const catColor = { 'أستاذ جامعي / أكاديمي':'var(--accent)', 'محاسب معتمد':'var(--green)', 'مدقق حسابات':'var(--amber)' };
+  const color = catColor[r.category] || 'var(--text2)';
+
+  // Axis means
+  const axMeans = [1,2,3].map(ax => {
+    const qs = QUESTIONS.filter(q => q.axis === ax);
+    return qs.reduce((s,q) => s + (r.answers[q.id]||0), 0) / qs.length;
+  });
+  const grandMean = calcMean(r.answers);
+  const gi = getInterp(grandMean);
+
+  let qRows = QUESTIONS.map(q => {
+    const v = r.answers[q.id];
+    const lbl = LIKERT_LABELS[5-v] || '';
+    const cl = LIKERT_COLORS[5-v] || '';
+    return `<tr>
+      <td><span class="q-num-badge" style="display:inline-block;margin-left:6px">${q.id}</span>${q.text}</td>
+      <td style="text-align:center;font-weight:700;color:${cl};font-size:18px">${v}</td>
+      <td style="text-align:center"><span style="font-size:11px;padding:3px 8px;border-radius:10px;background:${cl}22;color:${cl}">${lbl}</span></td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('ind-grid-view').style.display = 'none';
+  const detail = document.getElementById('ind-detail-view');
+  detail.classList.add('active');
+  detail.innerHTML = `
+    <button class="back-btn" onclick="document.getElementById('ind-grid-view').style.display='';document.getElementById('ind-detail-view').classList.remove('active')">← العودة للقائمة</button>
+
+    <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem">
+      <div style="width:56px;height:56px;border-radius:50%;background:${color}22;border:2px solid ${color};display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:${color}">${r.id}</div>
+      <div>
+        <div style="font-size:20px;font-weight:700;font-family:Cairo,sans-serif">مستجيب رقم ${r.id}</div>
+        <div style="font-size:13px;color:var(--text2)">${r.category} &nbsp;·&nbsp; ${r.education} &nbsp;·&nbsp; ${r.experience}</div>
+        <div style="font-size:12px;color:var(--text3)">استخدام الذكاء الاصطناعي: ${r.aiUsage}</div>
+      </div>
+      <div style="margin-right:auto;text-align:center">
+        <div style="font-size:36px;font-weight:800;font-family:Cairo,sans-serif;color:${gi.color}">${grandMean.toFixed(2)}</div>
+        <div style="font-size:12px;color:${gi.color}">${gi.label}</div>
+      </div>
+    </div>
+
+    <div class="axis-summary-grid">
+      ${[1,2,3].map((ax,i) => {
+        const ip = getInterp(axMeans[i]);
+        const axNames = ['أدوات الذكاء الاصطناعي','جودة التدقيق','مهنية التدقيق'];
+        return `<div class="axis-card">
+          <div class="axis-name">المحور ${ax===1?'الأول':ax===2?'الثاني':'الثالث'}: ${axNames[i]}</div>
+          <div class="axis-score" style="color:${ip.color}">${axMeans[i].toFixed(2)}</div>
+          <div class="axis-interp" style="color:${ip.color}">${ip.label}</div>
+        </div>`;
+      }).join('')}
+    </div>
+
+    <div class="section-card" style="overflow-x:auto">
+      <table class="q-analysis-table">
+        <thead><tr><th>العبارة</th><th>القيمة</th><th>التفسير</th></tr></thead>
+        <tbody>${qRows}</tbody>
+      </table>
+    </div>
+
+    <div class="chart-card" style="margin-top:1.5rem">
+      <div class="chart-title">توزيع إجابات المستجيب على مستويات ليكرت</div>
+      <div class="chart-wrap" style="height:250px"><canvas id="ch-ind-radar" role="img" aria-label="توزيع إجابات المستجيب"></canvas></div>
+    </div>
+  `;
+
+  setTimeout(() => {
+    const dist = [0,0,0,0,0];
+    QUESTIONS.forEach(q => { const v = r.answers[q.id]; if (v) dist[5-v]++; });
+    const el = document.getElementById('ch-ind-radar');
+    if (!el) return;
+    new Chart(el, {
+      type:'bar',
+      data: {
+        labels: LIKERT_LABELS,
+        datasets: [{ data: dist, backgroundColor: LIKERT_COLORS.map(c=>c+'bb'), borderColor: LIKERT_COLORS, borderWidth:2, borderRadius:6 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend:{display:false} },
+        scales: {
+          y: { ticks:{color:'#636878',font:{family:'Tajawal'}}, grid:{color:'rgba(255,255,255,0.05)'} },
+          x: { ticks:{color:'#9fa3b0',font:{size:12,family:'Tajawal'}}, grid:{display:false} }
+        }
+      }
+    });
+  }, 50);
+}
+
+// ========== EXPORT ==========
+function exportCSV() {
+  saveCurrentForm();
+  const completed = respondents.filter(isComplete);
+  if (completed.length === 0) { showToast('لا توجد بيانات مكتملة للتصدير'); return; }
+
+  const headers = ['رقم المستجيب','الفئة المهنية','المؤهل العلمي','سنوات الخبرة','استخدام الذكاء الاصطناعي',
+    ...QUESTIONS.map(q => `س${q.id}`),
+    'متوسط المحور1','متوسط المحور2','متوسط المحور3','المتوسط العام'];
+
+  const rows = completed.map(r => {
+    const axMeans = [1,2,3].map(ax => {
+      const qs = QUESTIONS.filter(q=>q.axis===ax);
+      return (qs.reduce((s,q)=>s+(r.answers[q.id]||0),0)/qs.length).toFixed(2);
+    });
+    return [r.id, r.category, r.education, r.experience, r.aiUsage,
+      ...QUESTIONS.map(q => r.answers[q.id] || ''),
+      ...axMeans, calcMean(r.answers).toFixed(2)];
+  });
+
+  const csv = [headers, ...rows].map(r => r.map(c => `"${c}"`).join(',')).join('\n');
+  const blob = new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'survey_ai_audit_results.csv';
+  a.click();
+  showToast(`تم تصدير ${completed.length} مستجيب بنجاح ✓`, 'success');
+}
+
+// ========== LOCAL STORAGE ==========
+const STORAGE_KEY = 'survey_ai_audit_v1';
+
+function saveToStorage() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      respondents,
+      currentRid,
+      savedAt: new Date().toISOString()
+    }));
+  } catch(e) { console.warn('Storage save failed', e); }
+}
+
+function loadFromStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    const data = JSON.parse(raw);
+    if (data.respondents && Array.isArray(data.respondents)) {
+      respondents = data.respondents;
+      currentRid = data.currentRid || 1;
+      return data.savedAt;
+    }
+  } catch(e) { console.warn('Storage load failed', e); }
+  return false;
+}
+
+function clearStorage() {
+  if (!confirm('هل تريد مسح جميع البيانات المحفوظة نهائياً؟ لا يمكن التراجع عن هذا الإجراء.')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  respondents = [];
+  currentRid = null;
+  initApp(true);
+  showToast('تم مسح جميع البيانات', '');
+}
+
+function formatSavedAt(iso) {
+  try {
+    const d = new Date(iso);
+    return d.toLocaleDateString('ar-DZ') + ' — ' + d.toLocaleTimeString('ar-DZ', {hour:'2-digit',minute:'2-digit'});
+  } catch(e) { return iso; }
+}
+
+// ========== UTILS ==========
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  setTimeout(() => t.className = 'toast', 2800);
+}
+
+function updateSaveIndicator(text, color) {
+  const el = document.getElementById('save-indicator');
+  if (!el) return;
+  el.textContent = text;
+  el.style.color = color || 'var(--text3)';
+}
+
+function manualSave() {
+  saveCurrentForm();
+  saveToStorage();
+  updateSaveIndicator('حُفظ يدوياً ' + new Date().toLocaleTimeString('ar-DZ',{hour:'2-digit',minute:'2-digit'}), 'var(--green)');
+  showToast('تم الحفظ بنجاح ✓', 'success');
+}
+
+// Auto-save every 15 seconds
+setInterval(() => {
+  saveCurrentForm();
+  saveToStorage();
+  updateSaveIndicator('حُفظ تلقائياً ' + new Date().toLocaleTimeString('ar-DZ',{hour:'2-digit',minute:'2-digit'}), 'var(--green)');
+}, 15000);
+
+// Save on page hide (tab close / navigate away)
+window.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') {
+    saveCurrentForm();
+    saveToStorage();
+  }
+});
+window.addEventListener('beforeunload', () => {
+  saveCurrentForm();
+  saveToStorage();
+});
+
+initApp();
+</script>
+</body>
+</html>
